@@ -1,4 +1,6 @@
 {
+    "description": "Phel macro for compiling Clojure syntax to JavaScript with Squint",
+    "license": "MIT",
     "require": {
         "phel-lang/phel-lang": "^0.50.0",
         "symfony/process": "^8.1"
