@@ -56,13 +56,13 @@
     [:body
      [:main
       [:div {:class "dashboard"}
-       [:section {:class "panel"}
+       [:section
         [:h2 "JS Click Counter"]
-        [:p "Count: " [:output {:id "count"} "0"]]
+        [:p "Total clicks: " [:output {:id "count"} "0"]]
         [:button {:id "increment" :type "button"} "Increment"]
         [:h3 "Client-side click times"]
         [:ul {:id "click-times"}]]
-       [:section {:class "panel"}
+       [:section
         [:h2 "PHP Server Time"]
         [:p [:output {:id "server-time"} "Not updating"]]
         [:p [:label [:input {:id "server-time-updates" :type "checkbox"}]
