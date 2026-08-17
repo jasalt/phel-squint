@@ -39,3 +39,7 @@ php -S localhost:8000 -t example
 
 Then open [http://localhost:8000](http://localhost:8000) and use the
 **Increment** button.
+
+# Notes
+
+Some clientside HTML strings handling could replaced with client-side Hiccup generation e.g. with https://esm.sh/@thi.ng/hiccup.
