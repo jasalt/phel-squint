@@ -28,4 +28,12 @@ user:4> (js/compile (map adder [1 2 3]))
 
 # Web example with server-side compilation
 
-TODO Simple web page running with PHP's built-in web server.
+The example page compiles its counter JavaScript with `squint/compile` when PHP
+serves the request. From the project root, run:
+
+```sh
+php -S localhost:8000 -t example
+```
+
+Then open [http://localhost:8000](http://localhost:8000) and use the
+**Increment** button.
