@@ -4,14 +4,28 @@
 
 (def counter-javascript
   (html/raw-string
-   (squint/compile
-    (let [state {:count 0}
-          count-element (.getElementById js/document "count")
-          increment-button (.getElementById js/document "increment")]
-      (.addEventListener increment-button "click"
-                         (fn [_event]
-                           (set! (.-count state) (+ (.-count state) 1))
-                           (set! (.-textContent count-element) (.-count state))))))))
+   (str
+    "import * as squint_core from \"./squint-core.php\";\n"
+    (squint/compile
+     (let [state (atom {:count 0 :click-times []})
+           count-element (.getElementById js/document "count")
+           click-times-element (.getElementById js/document "click-times")
+           increment-button (.getElementById js/document "increment")]
+       (.addEventListener increment-button "click"
+                          (fn [_event]
+                            (let [next-state
+                                  (swap! state
+                                         (fn [current-state]
+                                           (-> current-state
+                                               (update :count inc)
+                                               (update :click-times conj
+                                                       (.toLocaleTimeString (new js/Date))))))]
+                              (set! (.-textContent count-element)
+                                    (get next-state :count))
+                              (set! (.-innerHTML click-times-element)
+                                    (->> (get next-state :click-times)
+                                         (map (fn [time] (str "<li>" time "</li>")))
+                                         (apply str)))))))))))
 
 (print
  (html/html
@@ -25,5 +39,7 @@
     [:main
      [:h1 "Phel and Squint counter"]
      [:p "Count: " [:output {:id "count"} "0"]]
-     [:button {:id "increment" :type "button"} "Increment"]]
-    [:script counter-javascript]]]))
+     [:button {:id "increment" :type "button"} "Increment"]
+     [:h2 "Click times"]
+     [:ul {:id "click-times"}]]
+    [:script {:type "module"} counter-javascript]]]))

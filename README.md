@@ -29,7 +29,9 @@ user:4> (js/compile (map adder [1 2 3]))
 # Web example with server-side compilation
 
 The example page compiles its counter JavaScript with `squint/compile` when PHP
-serves the request. From the project root, run:
+serves the request. Its `squint-core.php` endpoint serves Squint's core module
+from `node_modules`, so the collection functions used by the counter need no
+CDN or vendored runtime. From the project root, run:
 
 ```sh
 php -S localhost:8000 -t example
