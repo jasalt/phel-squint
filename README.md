@@ -1,0 +1,31 @@
+Convenience macro for compiling Clojure syntax via [Squint](https://github.com/squint-cljs/squint) into JavaScript from [Phel](https://github.com/phel-lang/phel-lang/).
+
+Invokes Node sub-process compiling string with Squint into JavaScript.
+
+# Pre-requirements
+
+PHP 8.4+, Composer, Node and NPM are required.
+```
+composer install
+npm install
+```
+
+PHP installation should support sub-process creation which may not be case in average shared PHP hosting environment, otherwise Phel AOT compilation should be considered.
+
+During runtime the generated JavaScript depends on Squint [core.js](https://github.com/squint-cljs/squint) implementing functions from Clojure standard library for other than most basic forms.
+
+# REPL Example
+
+```
+$ ./vendor/bin/phel
+user:1> (require squint :as js)
+squint
+user:2> (js/compile (def adder [x] (+ x 1)))
+"var adder = (x + 1);\n"
+user:4> (js/compile (map adder [1 2 3]))
+"squint_core.map(adder, [1, 2, 3])"
+```
+
+# Web example with server-side compilation
+
+TODO Simple web page running with PHP's built-in web server.

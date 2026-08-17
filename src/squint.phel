@@ -1,0 +1,33 @@
+(ns squint
+  (:use Symfony.Component.Process.Process))
+
+(def ^:private node-script
+  (str
+   "import { compileString } from \"squint-cljs\";\n"
+   "\n"
+   "let src = \"\";\n"
+   "for await (const chunk of process.stdin) src += chunk;\n"
+   "\n"
+   "process.stdout.write(\n"
+   "  compileString(src, {\n"
+   "    context: \"expr\",\n"
+   "    \"elide-imports\": true,\n"
+   "    \"elide-exports\": true\n"
+   "  })\n"
+   ");\n"))
+
+(defn- compile-input [input]
+  (let [process (new Process
+                  #php ["node" "--input-type=module" "-e" node-script])]
+    (.setInput process input)
+    (.mustRun process)
+    (.getOutput process)))
+
+(defmacro compile-str [input]
+  (when-not (string? input)
+    (throw (new InvalidArgumentException
+                "compile-str expects a string literal")))
+  (compile-input input))
+
+(defmacro compile [form]
+  (compile-input (pr-str form)))
