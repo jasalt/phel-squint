@@ -42,7 +42,6 @@
                                     (->> (get next-state :click-times)
                                          (map (fn [time] (str "<li>" time "</li>")))
                                          (apply str))))))
-       (poll-server-time)
        (js/setInterval poll-server-time 1000))))))
 
 (def page
