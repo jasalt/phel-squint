@@ -52,17 +52,22 @@
     [:head
      [:meta {:charset "utf-8"}]
      [:meta {:name "viewport" :content "width=device-width, initial-scale=1"}]
-     [:title "Phel and Squint counter"]]
+     [:title "Phel & Squint example"]
+     [:link {:rel "stylesheet" :href "/style.css"}]]
     [:body
      [:main
-      [:h1 "Phel and Squint counter"]
-      [:p "Count: " [:output {:id "count"} "0"]]
-      [:p "Server time: " [:output {:id "server-time"} "Not updating"]]
-      [:p [:label [:input {:id "server-time-updates" :type "checkbox"}]
-           " Update server time"]]
-      [:button {:id "increment" :type "button"} "Increment"]
-      [:h2 "Click times"]
-      [:ul {:id "click-times"}]]
+      [:div {:class "dashboard"}
+       [:section {:class "panel"}
+        [:h2 "JS Click Counter"]
+        [:p "Count: " [:output {:id "count"} "0"]]
+        [:button {:id "increment" :type "button"} "Increment"]
+        [:h3 "Client-side click times"]
+        [:ul {:id "click-times"}]]
+       [:section {:class "panel"}
+        [:h2 "PHP Server Time"]
+        [:p [:output {:id "server-time"} "Not updating"]]
+        [:p [:label [:input {:id "server-time-updates" :type "checkbox"}]
+             " Update server time"]]]]]
      [:script {:type "module"} counter-javascript]]]))
 
 (defn page-handler [_request]
