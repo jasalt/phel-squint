@@ -12,7 +12,21 @@
      (let [state (atom {:count 0 :click-times []})
            count-element (.getElementById js/document "count")
            click-times-element (.getElementById js/document "click-times")
-           increment-button (.getElementById js/document "increment")]
+           server-time-element (.getElementById js/document "server-time")
+           server-time-toggle (.getElementById js/document "server-time-updates")
+           increment-button (.getElementById js/document "increment")
+           poll-server-time (fn []
+                              (when (.-checked server-time-toggle)
+                                (.then
+                                 (.then (js/fetch "/server-time")
+                                        (fn [response] (.json response)))
+                                 (fn [data]
+                                   (set! (.-textContent server-time-element)
+                                         (get data :time))))))]
+       (.addEventListener server-time-toggle "change"
+                          (fn [_event]
+                            (when (.-checked server-time-toggle)
+                              (poll-server-time))))
        (.addEventListener increment-button "click"
                           (fn [_event]
                             (let [next-state
@@ -27,7 +41,9 @@
                               (set! (.-innerHTML click-times-element)
                                     (->> (get next-state :click-times)
                                          (map (fn [time] (str "<li>" time "</li>")))
-                                         (apply str)))))))))))
+                                         (apply str))))))
+       (poll-server-time)
+       (js/setInterval poll-server-time 1000))))))
 
 (def page
   (html/html
@@ -41,6 +57,9 @@
      [:main
       [:h1 "Phel and Squint counter"]
       [:p "Count: " [:output {:id "count"} "0"]]
+      [:p "Server time: " [:output {:id "server-time"} "Not updating"]]
+      [:p [:label [:input {:id "server-time-updates" :type "checkbox"}]
+           " Update server time"]]
       [:button {:id "increment" :type "button"} "Increment"]
       [:h2 "Click times"]
       [:ul {:id "click-times"}]]
@@ -55,10 +74,14 @@
     :headers {:content-type "application/javascript; charset=utf-8"}
     :body (slurp (php/getenv "PHEL_SQUINT_CORE_PATH"))}))
 
+(defn server-time-handler [_request]
+  (http/json-response 200 {:time (php/date "H:i:s")}))
+
 (def app-handler
   (router/handler
    (router/router
     [["/" {:get {:handler page-handler}}]
+     ["/server-time" {:get {:handler server-time-handler}}]
      ["/squint-core.js" {:get {:handler squint-core-handler}}]])))
 
 (when-not *build-mode*
