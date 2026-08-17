@@ -1,11 +1,13 @@
 (ns example.entry
   (:require phel.html :as html)
+  (:require phel.http :as http)
+  (:require phel.router :as router)
   (:require squint :as squint))
 
 (def counter-javascript
   (html/raw-string
    (str
-    "import * as squint_core from \"./squint-core.php\";\n"
+    "import * as squint_core from \"/squint-core.js\";\n"
     (squint/compile
      (let [state (atom {:count 0 :click-times []})
            count-element (.getElementById js/document "count")
@@ -27,19 +29,39 @@
                                          (map (fn [time] (str "<li>" time "</li>")))
                                          (apply str)))))))))))
 
-(print
- (html/html
-  (html/doctype :html5)
-  [:html {:lang "en"}
-   [:head
-    [:meta {:charset "utf-8"}]
-    [:meta {:name "viewport" :content "width=device-width, initial-scale=1"}]
-    [:title "Phel and Squint counter"]]
-   [:body
-    [:main
-     [:h1 "Phel and Squint counter"]
-     [:p "Count: " [:output {:id "count"} "0"]]
-     [:button {:id "increment" :type "button"} "Increment"]
-     [:h2 "Click times"]
-     [:ul {:id "click-times"}]]
-    [:script {:type "module"} counter-javascript]]]))
+(def page
+  (html/html
+   (html/doctype :html5)
+   [:html {:lang "en"}
+    [:head
+     [:meta {:charset "utf-8"}]
+     [:meta {:name "viewport" :content "width=device-width, initial-scale=1"}]
+     [:title "Phel and Squint counter"]]
+    [:body
+     [:main
+      [:h1 "Phel and Squint counter"]
+      [:p "Count: " [:output {:id "count"} "0"]]
+      [:button {:id "increment" :type "button"} "Increment"]
+      [:h2 "Click times"]
+      [:ul {:id "click-times"}]]
+     [:script {:type "module"} counter-javascript]]]))
+
+(defn page-handler [_request]
+  (http/html-response 200 page))
+
+(defn squint-core-handler [_request]
+  (http/response-from-map
+   {:status 200
+    :headers {:content-type "application/javascript; charset=utf-8"}
+    :body (slurp (php/getenv "PHEL_SQUINT_CORE_PATH"))}))
+
+(def app-handler
+  (router/handler
+   (router/router
+    [["/" {:get {:handler page-handler}}]
+     ["/squint-core.js" {:get {:handler squint-core-handler}}]])))
+
+(when-not *build-mode*
+  (-> (http/request-from-globals)
+      app-handler
+      http/emit-response))
