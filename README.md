@@ -4,6 +4,22 @@ Convenience macro for compiling Clojure syntax via [Squint](https://github.com/s
 
 Invokes Node sub-process compiling string with Squint into JavaScript.
 
+```clojure
+(ns demo
+  (:require phel.html :as html)
+  (:require squint :as squint))
+
+(def counter-javascript
+  (html/raw-string
+   (str
+    "import * as squint_core from \"/squint-core.js\";\n"
+    (squint/compile  ;    👇 Becomes JavaScript
+     (let [state (atom {:count 0 :click-times []})
+           count-element (.getElementById js/document "count")
+           click-times-element (.getElementById js/document "click-times")
+...
+```
+
 ## Requirements
 
 PHP 8.4+, Composer, Node.js, and npm are required. PHP must support
