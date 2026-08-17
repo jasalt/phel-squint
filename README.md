@@ -51,6 +51,8 @@ php -S localhost:8000 -t example
 
 Then open [http://localhost:8000](http://localhost:8000) using `example/index.php` as the front controller for the Phel routes. The server-time polling checkbox is disabled initially.
 
+[Screencast_20260817_235017.webm](https://github.com/user-attachments/assets/e1d8b9ce-7efe-4676-98ac-52fb7544bac9)
+
 ### AOT compilation
 
 The project config declares `example.entry` as the main namespace, so the same
