@@ -78,6 +78,12 @@
     :headers {:content-type "application/javascript; charset=utf-8"}
     :body (slurp (php/getenv "PHEL_SQUINT_CORE_PATH"))}))
 
+(defn style-handler [_request]
+  (http/response-from-map
+   {:status 200
+    :headers {:content-type "text/css; charset=utf-8"}
+    :body (slurp (php/getenv "PHEL_STYLE_PATH"))}))
+
 (defn server-time-handler [_request]
   (http/json-response 200 {:time (php/date "H:i:s")}))
 
@@ -86,7 +92,8 @@
    (router/router
     [["/" {:get {:handler page-handler}}]
      ["/server-time" {:get {:handler server-time-handler}}]
-     ["/squint-core.js" {:get {:handler squint-core-handler}}]])))
+     ["/squint-core.js" {:get {:handler squint-core-handler}}]
+     ["/style.css" {:get {:handler style-handler}}]])))
 
 (when-not *build-mode*
   (-> (http/request-from-globals)
