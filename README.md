@@ -34,7 +34,7 @@ user:4> (js/compile (map adder [1 2 3]))
 
 ## Web integration example
 
-`example/entry.phel` demonstrates a small browser application assembled from
+[`example/entry.phel`](https://github.com/jasalt/phel-squint/blob/master/example/entry.phel) demonstrates a small browser application assembled from
 Phel:
 
 - `phel.html` renders the HTML page and links `example/style.css`.
