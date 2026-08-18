@@ -19,7 +19,6 @@ Invokes Node sub-process compiling string with Squint into JavaScript.
            click-times-element (.getElementById js/document "click-times")
 ...
 ```
-See also [jasalt/phel-squint-scittle](https://github.com/jasalt/phel-squint-scittle) prototype with optional client-side compilation using Scittle (incompatible with GPL).  
 
 ## Requirements
 
